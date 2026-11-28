@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Telematics Architecture Diagram — Arquitectura Viva (12 Proyectos)</title>
+  <title>Diagrama de Arquitectura — Telematics (12 Proyectos)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap"
@@ -216,12 +216,16 @@
       outline-offset: 2px;
     }
 
-    /* LIGHT THEME OVERRIDES */
+    /* LIGHT THEME OVERRIDES (mejor contraste en líneas, flechas, tarjetas y banda de observabilidad) */
     :root[data-theme="light"] .hud-top { box-shadow: 0 8px 24px rgba(15, 23, 42, .10); }
-    :root[data-theme="light"] .node-card { fill: #fff !important; }
+    :root[data-theme="light"] .node-card { fill: #fff !important; stroke-width: 1.9 !important; }
+    :root[data-theme="light"] .node-card.zone-bg { fill-opacity: .075 !important; }
     :root[data-theme="light"] .node-title { fill: #172033 !important; }
     :root[data-theme="light"] .node-sub { fill: #526176 !important; }
-    :root[data-theme="light"] .zone-bg { fill-opacity: .055 !important; }
+    :root[data-theme="light"] .node-group[data-node-id="obs_band"] .node-sub { fill: #334155 !important; }
+    :root[data-theme="light"] .zone-bg { fill-opacity: .06 !important; }
+    :root[data-theme="light"] #arrow path { fill: #334155 !important; }
+    :root[data-theme="light"] .edge-visible { opacity: 0.78 !important; stroke-width: 2 !important; }
     :root[data-theme="light"] .drawer,
     :root[data-theme="light"] .journey-panel,
     :root[data-theme="light"] .zoom-bar {
@@ -719,9 +723,9 @@
     <div class="brand-block">
       <div class="pulse-dot"></div>
       <div>
-        <div class="brand-title">TELEMATICS ARCHITECTURE DIAGRAM</div>
+        <div class="brand-title">DIAGRAMA DE ARQUITECTURA — TELEMATICS</div>
         <div class="brand-sub">12 Servicios • Prod-EKS-Infra (us-west-1) • Confluent Kafka • S3 Iceberg • Obs: InfluxDB v2 + Grafana<div
-            class="mode-note">Architecture simulation · no representa métricas live de producción</div>
+            class="mode-note">Simulación de arquitectura · no representa métricas live de producción</div>
         </div>
       </div>
     </div>
@@ -1014,8 +1018,6 @@
       let d;
 
       if (e.route === "top_zone7") {
-        // Baja por el pasillo central entre Zona 05 y Zona 06 (x ~ 1546..1566),
-        // gira en el corredor horizontal (y = 874..922) arriba de Zona 07 y entra por ARRIBA de la tarjeta destino.
         const laneY = e.laneY || 898;
         const dropX = e.dropX || 1556;
         const r = 12;
@@ -1024,22 +1026,18 @@
         const dir = x2 < dropX ? -1 : 1;
         d = `M ${x1} ${y1} L ${dropX - r} ${y1} Q ${dropX} ${y1}, ${dropX} ${y1 + r} L ${dropX} ${laneY - r} Q ${dropX} ${laneY}, ${dropX + dir * r} ${laneY} L ${x2 - dir * r} ${laneY} Q ${x2} ${laneY}, ${x2} ${laneY + r} L ${x2} ${y2}`;
       } else if (e.route === "lake_to_shield") {
-        // Sale de la base de datalakehouse-apirest (en Zona 05) hacia el corredor superior interno de Zona 07 (y=974)
-        // y entra por ARRIBA de Shield sin cruzar sobre InfluxDB.
         const laneY = e.laneY || 974;
         const r = 12;
         x1 = a.x + a.w / 2; y1 = a.y + a.h;
         x2 = b.x + b.w / 2 + (e.targetOffsetX || 0); y2 = b.y;
         d = orthoVerticalZ(x1, y1, x2, y2, laneY, r);
       } else if (e.route === "rds_to_trino") {
-        // Baja en línea vertical recta desde RDS (x=1335) por el pasillo interno entre Nessie/Trino y PostgREST/apirest
         const r = 12;
         const chX = 1335;
         x1 = chX; y1 = a.y + a.h;
         x2 = b.x + b.w; y2 = b.y + b.h / 2 - 10;
         d = `M ${x1} ${y1} L ${chX} ${y2 - r} Q ${chX} ${y2}, ${chX - r} ${y2} L ${x2} ${y2}`;
       } else if (e.from === "k_out") {
-        // Tópicos Ruteados / Enrich -> Consumidores de Zona 07 (salidas escalonadas desde el borde inferior)
         const sibs = outGroup[e.from];
         const pos = sibs.indexOf(idx);
         const spread = (pos - (sibs.length - 1) / 2) * 14;
@@ -1048,20 +1046,17 @@
         const midY = 812 + pos * 10;
         d = orthoVerticalZ(x1, y1, x2, y2, midY, 12);
       } else if (Math.abs(a.x - b.x) < 40) {
-        // Misma columna vertical (ej. Kafka Raw -> Decoders -> Canónico, o Flink -> S3)
         x1 = a.x + a.w / 2;
         x2 = b.x + b.w / 2;
         if (b.y > a.y) { y1 = a.y + a.h; y2 = b.y; } else { y1 = a.y; y2 = b.y + b.h; }
         const midY = (y1 + y2) / 2;
         d = orthoVerticalZ(x1, y1, x2, y2, midY, 12);
       } else if (b.x < a.x) {
-        // Flujo de derecha a izquierda (ej. Redis -> iot-router o RDS -> iot-report-enricher)
         x1 = a.x; y1 = a.y + a.h / 2;
         x2 = b.x + b.w; y2 = b.y + b.h / 2;
         const midX = (x1 + x2) / 2;
         d = orthoHorizontalZ(x1, y1, x2, y2, midX, 12);
       } else {
-        // Flujo estándar de izquierda a derecha entre columnas con escalonamiento suave de canales
         x1 = a.x + a.w; y1 = a.y + a.h / 2;
         x2 = b.x; y2 = b.y + b.h / 2;
         const inSibs = inGroup[e.to];
@@ -1129,12 +1124,10 @@
 
     function highlightNeighbors(centerId) {
       if (!centerId) {
-        // Restaurar al filtro de dominio activo
         applyFlowVisibility(currentFlow);
         return;
       }
       if (centerId === "obs_band") {
-        // Capa transversal: ilumina todos los servicios instrumentados sin líneas cruzadas
         const monitored = new Set(["obs_band", "g_siscom", "g_iothub", "g_max", "g_jimi", "g_link", "k_dec", "p_router", "p_enrich", "st_sink", "st_rds", "lk_flink", "lk_trino", "a_lake", "a_siracp", "a_ins", "a_link"]);
         nodeEls.forEach(el => {
           const id = el.getAttribute("data-node-id");
@@ -1215,7 +1208,6 @@
         g.appendChild(badge);
       }
 
-      // Hover preview de conexiones cuando no hay nodo seleccionado ni Journey abierto
       g.addEventListener("mouseenter", () => {
         if (!selectedNodeId && !document.getElementById("journeyPanel").classList.contains("open")) {
           highlightNeighbors(n.id);
@@ -1392,7 +1384,6 @@
       document.getElementById("dIn").textContent = n.inp;
       document.getElementById("dOut").textContent = n.out;
 
-      // Construir chips clicables de Upstream (quién envía datos a este nodo) y Downstream (a quién envía)
       const relContainer = document.getElementById("dRel");
       const upstream = edges.filter(e => e.to === n.id).map(e => nodeMap[e.from]).filter(Boolean);
       const downstream = edges.filter(e => e.from === n.id).map(e => nodeMap[e.to]).filter(Boolean);
@@ -1435,7 +1426,6 @@
     }
     vp.addEventListener("click", closeDrawer);
 
-    // Atajos de teclado (Escape, ArrowLeft, ArrowRight)
     window.addEventListener("keydown", e => {
       if (e.key === "Escape") {
         closeDrawer();
@@ -1448,7 +1438,6 @@
       }
     });
 
-    // Event Journey Explorer
     const commonAfterCanonical = [
       { ids: ["k_canon"], title: "Bus canónico", text: "El reporte ya tiene el contrato común de telemetría. Desde aquí ocurre fan-out: persistencia Warm, Lakehouse, ruteo y enriquecimiento pueden procesar el mismo evento de forma independiente.", where: "Confluent Cloud · iot_decoder.report_decoded", action: "Desacopla productores de consumidores y establece el evento canónico compartido.", io: "Entrada: JSON canónico · Salidas: Sink PG, Flink, Router, Enricher" },
       { ids: ["p_router", "p_enrich"], title: "Ruteo y enriquecimiento", text: "iot-router decide qué eventos deben ir a tópicos especializados; en paralelo, iot-report-enricher agrega device_info usando información administrativa.", where: "EKS · iot-hub / telematics", action: "Router usa snapshots de Redis; Enricher mantiene en RAM información administrativa sincronizada desde RDS/info_admin, originada en AITOR/vsdi_todos y refrescada cada 5 minutos por un cron.schedule que vive dentro de AWS RDS.", io: "Router: Redis + iot_decoder.report_decoded · Enricher: RDS/info_admin (AITOR/vsdi_todos vía cron.schedule interno de RDS cada 5 min) + iot_decoder.report_decoded" },
@@ -1575,13 +1564,11 @@
     }
     document.querySelectorAll("#journeyPicker [data-journey]").forEach(b => b.addEventListener("click", () => selectJourney(b.dataset.journey)));
 
-    // Doble clic en cualquier fuente de ingesta abre directamente su Event Journey
     const sourceJourneyMap = { s_udp: "udp", s_tcp: "tcp", s_rmq: "maxtrack", s_mqtt: "jimi", s_ext: "external" };
     Object.entries(sourceJourneyMap).forEach(([id, key]) => {
       nodeDomMap[id]?.addEventListener("dblclick", ev => { ev.stopPropagation(); openJourney(key); });
     });
 
-    // Light / Dark Theme Switch
     const themeToggle = document.getElementById("themeToggle");
     function applyTheme(mode) {
       const resolved = mode === "light" ? "light" : "dark";
