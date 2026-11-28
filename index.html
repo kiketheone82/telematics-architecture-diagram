@@ -4,7 +4,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Telematics Command Center — Arquitectura Viva (12 Proyectos)</title>
+  <title>Telematics Architecture Diagram — Arquitectura Viva (12 Proyectos)</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap"
@@ -719,8 +719,8 @@
     <div class="brand-block">
       <div class="pulse-dot"></div>
       <div>
-        <div class="brand-title">TELEMATICS MISSION CONTROL</div>
-        <div class="brand-sub">12 Servicios • Prod-EKS-Infra (us-west-1) • Confluent Kafka • S3 Iceberg<div
+        <div class="brand-title">TELEMATICS ARCHITECTURE DIAGRAM</div>
+        <div class="brand-sub">12 Servicios • Prod-EKS-Infra (us-west-1) • Confluent Kafka • S3 Iceberg • Obs: InfluxDB v2 + Grafana<div
             class="mode-note">Architecture simulation · no representa métricas live de producción</div>
         </div>
       </div>
@@ -746,7 +746,7 @@
   </div>
 
   <div id="viewport">
-    <svg id="board" viewBox="0 0 2120 1235">
+    <svg id="board" viewBox="0 0 2120 1085">
       <defs>
         <filter id="glow" filterUnits="userSpaceOnUse" x="-100" y="-100" width="2400" height="1500">
           <feGaussianBlur stdDeviation="3.5" result="blur" />
@@ -816,13 +816,13 @@
     const world = document.getElementById("world");
 
     const zones = [
-      { x: 30, y: 88, w: 235, h: 770, title: "01 // FLOTA & FUENTES GPS", color: "#94a3b8" },
-      { x: 310, y: 88, w: 255, h: 770, title: "02 // GATEWAYS DE INGESTA", color: "#38bdf8" },
-      { x: 610, y: 88, w: 295, h: 770, title: "03 // CONFLUENT KAFKA + DECODERS", color: "#f43f5e" },
-      { x: 950, y: 88, w: 265, h: 340, title: "04 // RUTEO & ENRIQUECIMIENTO", color: "#a855f7" },
-      { x: 950, y: 495, w: 575, h: 435, title: "05 // WARM STORAGE & DATA LAKEHOUSE", color: "#10b981" },
-      { x: 1575, y: 88, w: 505, h: 842, title: "06 // APIs & INTEGRACIONES EXTERNAS", color: "#f59e0b" },
-      { x: 30, y: 900, w: 875, h: 220, title: "07 // CONSUMIDORES DE TOPICOS RUTEADOS / ENRIQUECIDOS", color: "#818cf8" },
+      { x: 30, y: 88, w: 235, h: 705, title: "01 // FLOTA & FUENTES GPS", color: "#94a3b8" },
+      { x: 310, y: 88, w: 255, h: 705, title: "02 // GATEWAYS DE INGESTA", color: "#38bdf8" },
+      { x: 610, y: 88, w: 295, h: 705, title: "03 // CONFLUENT KAFKA + DECODERS", color: "#f43f5e" },
+      { x: 945, y: 88, w: 635, h: 302, title: "04 // RUTEO & ENRIQUECIMIENTO", color: "#a855f7" },
+      { x: 945, y: 412, w: 635, h: 381, title: "05 // WARM STORAGE & DATA LAKEHOUSE", color: "#10b981" },
+      { x: 1615, y: 88, w: 465, h: 705, title: "06 // APIs & INTEGRACIONES EXTERNAS", color: "#f59e0b" },
+      { x: 30, y: 880, w: 2050, h: 170, title: "07 // APLICACIONES INTERNAS", color: "#818cf8" },
     ];
 
     const nodes = [
@@ -835,7 +835,7 @@
       { id: "g_siscom", icon: "⚡", x: 335, y: 135, w: 205, h: 66, title: "siscom-proxy", sub: "Rust | ns: siscom (3 pods)", color: "#38bdf8", flows: ["all", "lakehouse", "warm", "routing", "external"], tag: "RUST 1.80 • EKS", desc: "Proxy UDP de alto rendimiento con ACKs inmediatos y telemetría Telegraf/InfluxDB.", inp: "UDP :5013", out: "queclink/suntech.iot_gateway.report_received", doc: "https://encontrack.atlassian.net/wiki/spaces/Encontrack/pages/2557575170/Siscom+Proxy+Arquitectura+y+Dise+o+T+cnico" },
       { id: "g_iothub", icon: "🛰️", x: 335, y: 240, w: 205, h: 66, title: "iot-hub: Gateways", sub: "Rust | ns: iot-hub (HPA)", color: "#38bdf8", flows: ["all", "lakehouse", "warm", "routing", "external"], tag: "RUST • EKS", desc: "queclink_gateway y suntech_gateway con autoscaling HPA recibiendo tráfico TCP.", inp: "TCP :3000/:4000", out: "*.iot_gateway.report_received", doc: "https://encontrack.atlassian.net/wiki/spaces/Encontrack/pages/808255490/Core+Telematics" },
       { id: "g_max", icon: "🦀", x: 335, y: 345, w: 205, h: 66, title: "iot-gateway-maxtrack", sub: "Rust | ns: iot-hub (4 pods)", color: "#38bdf8", flows: ["all", "lakehouse", "warm", "routing", "external"], tag: "RUST 2024 • EKS", desc: "Streaming zero-copy RabbitMQ -> Kafka con compresión LZ4 y acks=all.", inp: "RabbitMQ AMQP", out: "maxtrack.iot_gateway.report_received", doc: "https://encontrack.atlassian.net/wiki/spaces/Encontrack/pages/2643394592/IoT+Gateway+Maxtrack+Arquitectura+y+Especificaci+n+T+cnica" },
-      { id: "g_jimi", icon: "📍", x: 335, y: 450, w: 205, h: 72, title: "iot-gateway-jimi", sub: "Node 24 | Speed + Redis", color: "#38bdf8", flows: ["all", "lakehouse", "warm", "routing"], tag: "NODE.JS 24 • EKS", desc: "Buffer 5s por IMEI, ordenamiento cronológico y cálculo de velocidad Haversine con Redis.", inp: "MQTT + Redis", out: "jimi.iot_gateway.report_received", doc: "https://encontrack.atlassian.net/wiki/spaces/Encontrack/folder/2541551617" },
+      { id: "g_jimi", icon: "📍", x: 335, y: 447, w: 205, h: 72, title: "iot-gateway-jimi", sub: "Node 24 | Speed + Redis", color: "#38bdf8", flows: ["all", "lakehouse", "warm", "routing"], tag: "NODE.JS 24 • EKS", desc: "Buffer 5s por IMEI, ordenamiento cronológico y cálculo de velocidad Haversine con Redis.", inp: "MQTT + Redis", out: "jimi.iot_gateway.report_received", doc: "https://encontrack.atlassian.net/wiki/spaces/Encontrack/folder/2541551617" },
       { id: "g_link", icon: "λ", x: 335, y: 620, w: 205, h: 76, title: "iot-link (report-api)", sub: "Node 24 | AWS Lambda", color: "#f59e0b", flows: ["all", "warm", "lakehouse"], tag: "AWS LAMBDA", desc: "Valida API key en PostgreSQL, normaliza epoch y publica en batch a Kafka.", inp: "POST / + PG", out: "iot_decoder.report_decoded", doc: "https://encontrack.atlassian.net/wiki/spaces/Encontrack/pages/1091338242/IoT+Link+Conectividad+Inteligente+para+tu+Telemetr+a" },
 
       { id: "k_raw", icon: "📨", x: 640, y: 150, w: 235, h: 78, title: "Kafka: Tópicos Raw", sub: "*.report_received / .telematics", color: "#f43f5e", flows: ["all", "lakehouse", "warm", "routing", "external"], tag: "CONFLUENT CLOUD", desc: "Tópicos crudos por proveedor antes de la decodificación.", inp: "Gateways", out: "iot-hub decoders + Flink RAW" },
@@ -844,39 +844,39 @@
       { id: "k_dlq", icon: "⚠️", x: 640, y: 535, w: 235, h: 60, title: "Tópicos DLQ", sub: "*.iot_decoder.dlq", color: "#f59e0b", flows: ["all", "lakehouse"], tag: "CONFLUENT CLOUD", desc: "Tramas inválidas o mal formadas archivadas en Iceberg DLQ.", inp: "Decoders", out: "datalakehouse-eks (Flink)" },
       { id: "k_out", icon: "🔀", x: 640, y: 645, w: 235, h: 92, title: "Tópicos Ruteados / Enrich", sub: "shield.* / middleware.* / device_info", color: "#818cf8", flows: ["all", "routing"], tag: "CONFLUENT CLOUD", desc: "Salidas especializadas para Shield, Middleware y consumidores enriquecidos.", inp: "iot-router + enricher", out: "Servicios Downstream" },
 
-      { id: "p_router", icon: "🧭", x: 975, y: 135, w: 215, h: 76, title: "iot-router", sub: "Node 24 | ns: iot-hub (4 pods)", color: "#a855f7", flows: ["all", "routing"], tag: "NODE.JS 24 • EKS", desc: "Reemplaza ksqlDB. Filtra por device_id con snapshots en memoria desde Redis cada 30s.", inp: "iot_decoder.report_decoded", out: "shield.* / middleware.*", doc: "https://encontrack.atlassian.net/wiki/spaces/Encontrack/pages/2557313025/IoT+Router+Arquitectura+y+Especificaci+n+T+cnica" },
-      { id: "p_enrich", icon: "✨", x: 975, y: 290, w: 215, h: 76, title: "iot-report-enricher", sub: "Rust | ns: telematics (4 pods)", color: "#a855f7", flows: ["all", "routing"], tag: "RUST 2024 • EKS", desc: "Enriquece telemetría con información administrativa. Mantiene en RAM el catálogo sincronizado desde RDS/info_admin, cuya fuente administrativa proviene de la vista vsdi_todos de AITOR.", inp: "iot_decoder.report_decoded + RDS/info_admin", out: "...report_decoded.device_info", doc: "https://encontrack.atlassian.net/wiki/spaces/Encontrack/pages/2556362754/Iot+Report+Enricher+Arquitectura+y+Especificaci+n+T+cnica" },
-      { id: "p_redis", icon: "⚡", x: 1225, y: 145, w: 215, h: 76, title: "Redis", sub: "Sets / Speed / JWT jti / RateLimit", color: "#ec4899", flows: ["all", "routing"], tag: "IN-MEMORY STORE", desc: "Dependencia lateral de baja latencia. iot-router carga snapshots desde Redis cada 30s; también soporta estado para Jimi y middleware-insurers.", inp: "Jimi / Router / Insurers", out: "Cache & Locks" },
+      { id: "p_router", icon: "🧭", x: 965, y: 130, w: 235, h: 74, title: "iot-router", sub: "Node 24 | ns: iot-hub (4 pods)", color: "#a855f7", flows: ["all", "routing"], tag: "NODE.JS 24 • EKS", desc: "Reemplaza ksqlDB. Filtra por device_id con snapshots en memoria desde Redis cada 30s.", inp: "iot_decoder.report_decoded", out: "shield.* / middleware.*", doc: "https://encontrack.atlassian.net/wiki/spaces/Encontrack/pages/2557313025/IoT+Router+Arquitectura+y+Especificaci+n+T+cnica" },
+      { id: "p_enrich", icon: "✨", x: 965, y: 288, w: 235, h: 74, title: "iot-report-enricher", sub: "Rust | ns: telematics (4 pods)", color: "#a855f7", flows: ["all", "routing"], tag: "RUST 2024 • EKS", desc: "Enriquece telemetría con información administrativa. Mantiene en RAM el catálogo sincronizado desde RDS/info_admin, cuya fuente administrativa proviene de la vista vsdi_todos de AITOR.", inp: "iot_decoder.report_decoded + RDS/info_admin", out: "...report_decoded.device_info", doc: "https://encontrack.atlassian.net/wiki/spaces/Encontrack/pages/2556362754/Iot+Report+Enricher+Arquitectura+y+Especificaci+n+T+cnica" },
+      { id: "p_redis", icon: "⚡", x: 1300, y: 130, w: 255, h: 74, title: "Redis", sub: "Sets / Speed / JWT jti / RateLimit", color: "#ec4899", flows: ["all", "routing"], tag: "IN-MEMORY STORE", desc: "Dependencia lateral de baja latencia. iot-router carga snapshots desde Redis cada 30s; también soporta estado para Jimi y middleware-insurers.", inp: "Jimi / Router / Insurers", out: "Cache & Locks" },
+      { id: "aitor", icon: "🏢", x: 1300, y: 288, w: 255, h: 74, title: "AITOR · vsdi_todos", sub: "Vista administrativa fuente", color: "#f472b6", flows: ["all", "warm", "external", "lakehouse", "routing"], tag: "ADMIN DATA SOURCE", desc: "Fuente de información administrativa. Telematics consulta la vista vsdi_todos de la base AITOR mediante un cron.schedule ejecutado cada 5 minutos para refrescar info_admin.", inp: "Base de datos AITOR · vista vsdi_todos", out: "RDS / info_admin · cron.schedule cada 5 min" },
 
-      { id: "st_sink", icon: "💾", x: 975, y: 550, w: 225, h: 76, title: "sink-postgres-warm-storage", sub: "Rust | Bulk 1000 rows (2 pods)", color: "#10b981", flows: ["all", "warm", "external"], tag: "RUST 2024 • EKS", desc: "Inserta lotes de 1000 reportes en <500ms en RDS PostgreSQL (telematics_real_time).", inp: "iot_decoder.report_decoded", out: "RDS PostgreSQL + DLQ", doc: "https://encontrack.atlassian.net/wiki/spaces/Encontrack/pages/2556428289/Sink+Postgres+Warm+Storage+Arquitectura+y+Especificaci+n+T+cnica" },
-      { id: "st_rds", icon: "🐘", x: 1255, y: 550, w: 245, h: 76, title: "AWS RDS PostgreSQL", sub: "3 meses · pg_partman · info_admin", color: "#34d399", flows: ["all", "warm", "external", "lakehouse", "routing"], tag: "WARM STORAGE", desc: "Warm storage de telemetría con retención de 3 meses y depuración/gestión de particiones mediante pg_partman. En este mismo RDS vive un cron.schedule que cada 5 minutos consulta AITOR.vsdi_todos y refresca info_admin para iot-report-enricher.", inp: "sink-postgres + AITOR/vsdi_todos (cron.schedule interno cada 5 min)", out: "PostgREST / Trino / iot-report-enricher" },
-      { id: "aitor", icon: "🏢", x: 1255, y: 430, w: 245, h: 76, title: "AITOR · vsdi_todos", sub: "Vista administrativa fuente", color: "#f472b6", flows: ["all", "warm", "external", "lakehouse", "routing"], tag: "ADMIN DATA SOURCE", desc: "Fuente de información administrativa. Telematics consulta la vista vsdi_todos de la base AITOR mediante un cron.schedule ejecutado cada 5 minutos para refrescar info_admin.", inp: "Base de datos AITOR · vista vsdi_todos", out: "RDS / info_admin · cron.schedule cada 5 min" },
-      { id: "st_pgrest", icon: "🔌", x: 1255, y: 655, w: 245, h: 54, title: "PostgREST", sub: "API Operacional Warm Storage", color: "#10b981", flows: ["all", "warm", "external"], tag: "REST LAYER", desc: "Capa REST sobre RDS PostgreSQL consumida por iot-link, insurers, siracp, Sistemas Internos, Shield y Fleet.", inp: "RDS PostgreSQL", out: "HTTP JSON/RPC", doc: "https://encontrack.atlassian.net/wiki/spaces/Encontrack/pages/1124139009/PostgREST+API+Query+Guide" },
+      { id: "st_sink", icon: "💾", x: 965, y: 462, w: 245, h: 74, title: "sink-postgres-warm-storage", sub: "Rust | Bulk 1000 rows (2 pods)", color: "#10b981", flows: ["all", "warm", "external"], tag: "RUST 2024 • EKS", desc: "Inserta lotes de 1000 reportes en <500ms en RDS PostgreSQL (telematics_real_time). Reporta métricas operacionales a InfluxDB v2 + Grafana.", inp: "iot_decoder.report_decoded", out: "RDS PostgreSQL + DLQ", doc: "https://encontrack.atlassian.net/wiki/spaces/Encontrack/pages/2556428289/Sink+Postgres+Warm+Storage+Arquitectura+y+Especificaci+n+T+cnica" },
+      { id: "st_rds", icon: "🐘", x: 1290, y: 462, w: 270, h: 74, title: "AWS RDS PostgreSQL", sub: "3 meses · pg_partman · info_admin", color: "#34d399", flows: ["all", "warm", "external", "lakehouse", "routing"], tag: "WARM STORAGE", desc: "Warm storage de telemetría con retención de 3 meses y depuración/gestión de particiones mediante pg_partman. En este mismo RDS vive un cron.schedule que cada 5 minutos consulta AITOR.vsdi_todos y refresca info_admin para iot-report-enricher.", inp: "sink-postgres + AITOR/vsdi_todos (cron.schedule interno cada 5 min)", out: "PostgREST / Trino / iot-report-enricher" },
 
-      { id: "lk_flink", icon: "🌊", x: 975, y: 740, w: 160, h: 76, title: "Flink 1.20.2", sub: "JM + TM (2m S3)", color: "#22c55e", flows: ["all", "lakehouse"], tag: "DATALAKEHOUSE-EKS", desc: "Streaming SQL con checkpoints EXACTLY_ONCE cada 2m a S3 y commits a Nessie.", inp: "Kafka Canónico + RAW/DLQ", out: "S3 Iceberg + Nessie", doc: "https://encontrack.atlassian.net/wiki/spaces/Encontrack/pages/2620456961/Datalakehouse+EKS+Arquitectura+y+Especificaci+n+T+cnica" },
-      { id: "lk_nessie", icon: "🦕", x: 1155, y: 740, w: 160, h: 76, title: "Project Nessie", sub: "Iceberg Catalog (RDS)", color: "#22c55e", flows: ["all", "lakehouse"], tag: "DATALAKEHOUSE-EKS", desc: "Catálogo REST tipo Git para Apache Iceberg respaldado en RDS PostgreSQL.", inp: "Flink / Trino", out: "Metadata Snapshots", doc: "https://encontrack.atlassian.net/wiki/spaces/Encontrack/pages/2620456961/Datalakehouse+EKS+Arquitectura+y+Especificaci+n+T+cnica" },
-      { id: "lk_trino", icon: "🚀", x: 1335, y: 740, w: 165, h: 76, title: "Trino 450 + Cleanup", sub: "SQL Cold+Warm + Influx", color: "#22c55e", flows: ["all", "lakehouse"], tag: "DATALAKEHOUSE-EKS", desc: "Motor SQL sobre S3 Iceberg + federación PG y cleanup-daemon nocturno (06:15 UTC).", inp: "Nessie + S3 + RDS", out: "datalakehouse-apirest + InfluxDB", doc: "https://encontrack.atlassian.net/wiki/spaces/Encontrack/pages/2620456961/Datalakehouse+EKS+Arquitectura+y+Especificaci+n+T+cnica" },
-      { id: "lk_s3", icon: "🧊", x: 975, y: 840, w: 340, h: 64, title: "Amazon S3 Data Lake", sub: "Apache Iceberg v2 (Parquet ZSTD) + Checkpoints", color: "#eab308", flows: ["all", "lakehouse"], tag: "COLD STORAGE", desc: "Almacenamiento histórico columnar particionado por bucket y fecha.", inp: "Flink Writers", out: "Trino S3 FileIO" },
-      { id: "lk_influx", icon: "📈", x: 1335, y: 840, w: 165, h: 64, title: "InfluxDB v2 + Grafana", sub: "Telemetría & Alertas", color: "#38bdf8", flows: ["all", "lakehouse"], tag: "OBSERVABILIDAD", desc: "Métricas de cleanup_status, siracp, iot-hub, siscom-proxy y Prometheus EKS.", inp: "Line Protocol / StatsD", out: "Dashboards Grafana" },
+      { id: "lk_flink", icon: "🌊", x: 965, y: 576, w: 170, h: 74, title: "Flink 1.20.2", sub: "JM + TM (2m S3)", color: "#22c55e", flows: ["all", "lakehouse"], tag: "DATALAKEHOUSE-EKS", desc: "Streaming SQL con checkpoints EXACTLY_ONCE cada 2m a S3 y commits a Nessie. Monitoreado en InfluxDB v2 + Grafana.", inp: "Kafka Canónico + RAW/DLQ", out: "S3 Iceberg + Nessie", doc: "https://encontrack.atlassian.net/wiki/spaces/Encontrack/pages/2620456961/Datalakehouse+EKS+Arquitectura+y+Especificaci+n+T+cnica" },
+      { id: "lk_nessie", icon: "🦕", x: 1155, y: 576, w: 170, h: 74, title: "Project Nessie", sub: "Iceberg Catalog (RDS)", color: "#22c55e", flows: ["all", "lakehouse"], tag: "DATALAKEHOUSE-EKS", desc: "Catálogo REST tipo Git para Apache Iceberg respaldado en RDS PostgreSQL.", inp: "Flink / Trino", out: "Metadata Snapshots", doc: "https://encontrack.atlassian.net/wiki/spaces/Encontrack/pages/2620456961/Datalakehouse+EKS+Arquitectura+y+Especificaci+n+T+cnica" },
+      { id: "st_pgrest", icon: "🔌", x: 1345, y: 576, w: 215, h: 74, title: "PostgREST", sub: "API Operacional Warm Storage", color: "#10b981", flows: ["all", "warm", "external"], tag: "REST LAYER", desc: "Capa REST sobre RDS PostgreSQL consumida por iot-link, insurers, siracp, Shield, Fleet, Sistemas Internos, Device Manager y Fleet My Car.", inp: "RDS PostgreSQL", out: "HTTP JSON/RPC", doc: "https://encontrack.atlassian.net/wiki/spaces/Encontrack/pages/1124139009/PostgREST+API+Query+Guide" },
 
-      { id: "a_siracp", icon: "🏛️", x: 1605, y: 145, w: 215, h: 76, title: "siracp-publisher", sub: "Rust | Poll 30s + S3 ETag", color: "#f59e0b", flows: ["all", "external", "warm"], tag: "RUST 2024 • EKS", desc: "Publica telemetría en multipart/form-data hacia SENER SIRACP cada 30s.", inp: "PostgREST + S3 Config", out: "SENER SIRACP + InfluxDB", doc: "https://encontrack.atlassian.net/wiki/spaces/Encontrack/pages/2629533706/SIRACP+Publisher+Arquitectura+y+Dise+o+T+cnico" },
-      { id: "c_sener", icon: "🇲🇽", x: 1865, y: 153, w: 185, h: 60, title: "SENER SIRACP", sub: "Gobierno de México", color: "#94a3b8", flows: ["all", "external", "warm"], tag: "API EXTERNA", desc: "Plataforma regulatoria de la Secretaría de Energía.", inp: "Multipart HTTPS", out: "200 OK" },
+      { id: "lk_s3", icon: "🧊", x: 965, y: 690, w: 170, h: 74, title: "Amazon S3 Lake", sub: "Iceberg v2 · Parquet", color: "#eab308", flows: ["all", "lakehouse"], tag: "COLD STORAGE", desc: "Almacenamiento histórico columnar Apache Iceberg v2 (Parquet ZSTD + Checkpoints) particionado por bucket y fecha.", inp: "Flink Writers", out: "Trino S3 FileIO" },
+      { id: "lk_trino", icon: "🚀", x: 1155, y: 690, w: 170, h: 74, title: "Trino 450 + Cleanup", sub: "SQL Cold+Warm", color: "#22c55e", flows: ["all", "lakehouse"], tag: "DATALAKEHOUSE-EKS", desc: "Motor SQL sobre S3 Iceberg + federación PG y cleanup-daemon nocturno (06:15 UTC) con observabilidad transversal en InfluxDB v2 + Grafana.", inp: "Nessie + S3 + RDS", out: "datalakehouse-apirest", doc: "https://encontrack.atlassian.net/wiki/spaces/Encontrack/pages/2620456961/Datalakehouse+EKS+Arquitectura+y+Especificaci+n+T+cnica" },
+      { id: "a_lake", icon: "🏹", x: 1345, y: 690, w: 215, h: 74, title: "datalakehouse-apirest", sub: "FastAPI + Arrow | ns: telematics", color: "#f59e0b", flows: ["all", "lakehouse", "routing"], tag: "PYTHON 3.14 • EKS", desc: "Routing híbrido (Warm PG hoy + Cold Iceberg histórico) vía Trino en JSON o Arrow. Métricas reportadas a InfluxDB v2 + Grafana.", inp: "Trino (nessie + postgres)", out: "JSON / Arrow IPC Stream", doc: "https://encontrack.atlassian.net/wiki/spaces/Encontrack/pages/2584543235/Datalakehouse+Apirest+Arquitectura+y+Especificaci+n+T+cnica" },
 
-      { id: "a_ins", icon: "🛡️", x: 1605, y: 295, w: 215, h: 82, title: "middleware-insurers", sub: "Node 24 | Cognito + Algolia", color: "#f59e0b", flows: ["all", "external", "warm"], tag: "NODE.JS 24 • EKS", desc: "Emite JWT ES256 de un solo uso (Redis jti) y sirve última posición vehicular.", inp: "PostgREST + Cognito + Algolia", out: "Aseguradoras", doc: "https://encontrack.atlassian.net/wiki/spaces/Encontrack/pages/2556559363/Middleware+Insurers+Arquitectura+y+Especificaci+n+T+cnica" },
-      { id: "c_ins", icon: "🏢", x: 1865, y: 305, w: 185, h: 62, title: "Aseguradoras", sub: "/tokens & /last_position", color: "#94a3b8", flows: ["all", "external", "warm"], tag: "CLIENTES EXTERNOS", desc: "Aseguradoras consultando última posición en tiempo real.", inp: "HTTPS Bearer ES256", out: "JSON Posición" },
+      { id: "a_siracp", icon: "🏛️", x: 1635, y: 155, w: 215, h: 76, title: "siracp-publisher", sub: "Rust | Poll 30s + S3 ETag", color: "#f59e0b", flows: ["all", "external", "warm"], tag: "RUST 2024 • EKS", desc: "Publica telemetría en multipart/form-data hacia SENER SIRACP cada 30s (métricas en InfluxDB v2 + Grafana).", inp: "PostgREST + S3 Config", out: "SENER SIRACP", doc: "https://encontrack.atlassian.net/wiki/spaces/Encontrack/pages/2629533706/SIRACP+Publisher+Arquitectura+y+Dise+o+T+cnico" },
+      { id: "c_sener", icon: "🇲🇽", x: 1880, y: 163, w: 180, h: 60, title: "SENER SIRACP", sub: "Gobierno de México", color: "#94a3b8", flows: ["all", "external", "warm"], tag: "API EXTERNA", desc: "Plataforma regulatoria de la Secretaría de Energía.", inp: "Multipart HTTPS", out: "200 OK" },
 
-      { id: "a_link", icon: "🔗", x: 1605, y: 475, w: 215, h: 76, title: "iot-link (read APIs)", sub: "current & historic | Lambda", color: "#f59e0b", flows: ["all", "warm"], tag: "AWS LAMBDA", desc: "2 Lambdas serverless consultando PostgREST con autorización S3 keys.json.", inp: "PostgREST + S3 keys.json", out: "JSON Paginado", doc: "https://encontrack.atlassian.net/wiki/spaces/Encontrack/pages/1091338242/IoT+Link+Conectividad+Inteligente+para+tu+Telemetr+a" },
-      { id: "c_cli", icon: "📱", x: 1865, y: 483, w: 185, h: 60, title: "Clientes Externos", sub: "Current / Historic API", color: "#94a3b8", flows: ["all", "warm"], tag: "CONSUMIDORES", desc: "Integraciones de clientes consultando ubicación actual e histórica.", inp: "HTTPS x-api-key", out: "JSON" },
+      { id: "a_ins", icon: "🛡️", x: 1635, y: 355, w: 215, h: 82, title: "middleware-insurers", sub: "Node 24 | Cognito + Algolia", color: "#f59e0b", flows: ["all", "external", "warm"], tag: "NODE.JS 24 • EKS", desc: "Emite JWT ES256 de un solo uso (Redis jti) y sirve última posición vehicular.", inp: "PostgREST + Cognito + Algolia", out: "Aseguradoras", doc: "https://encontrack.atlassian.net/wiki/spaces/Encontrack/pages/2556559363/Middleware+Insurers+Arquitectura+y+Especificaci+n+T+cnica" },
+      { id: "c_ins", icon: "🏢", x: 1880, y: 365, w: 180, h: 62, title: "Aseguradoras", sub: "/tokens & /last_position", color: "#94a3b8", flows: ["all", "external", "warm"], tag: "CLIENTES EXTERNOS", desc: "Aseguradoras consultando última posición en tiempo real.", inp: "HTTPS Bearer ES256", out: "JSON Posición" },
 
-      { id: "c_internal", icon: "🏢", x: 1865, y: 620, w: 185, h: 62, title: "Sistemas Internos", sub: "Consumer PostgREST", color: "#94a3b8", flows: ["all", "warm"], tag: "CONSUMIDOR INTERNO", desc: "Servicios y aplicaciones internas que consultan telemetría operacional reciente mediante PostgREST.", inp: "PostgREST · HTTP JSON/RPC", out: "Procesos internos" },
+      { id: "a_link", icon: "🔗", x: 1635, y: 575, w: 215, h: 76, title: "iot-link (read APIs)", sub: "current & historic | Lambda", color: "#f59e0b", flows: ["all", "warm"], tag: "AWS LAMBDA", desc: "2 Lambdas serverless consultando PostgREST con autorización S3 keys.json.", inp: "PostgREST + S3 keys.json", out: "JSON Paginado", doc: "https://encontrack.atlassian.net/wiki/spaces/Encontrack/pages/1091338242/IoT+Link+Conectividad+Inteligente+para+tu+Telemetr+a" },
+      { id: "c_cli", icon: "📱", x: 1880, y: 583, w: 180, h: 60, title: "Clientes Externos", sub: "Current / Historic API", color: "#94a3b8", flows: ["all", "warm"], tag: "CONSUMIDORES", desc: "Integraciones de clientes consultando ubicación actual e histórica.", inp: "HTTPS x-api-key", out: "JSON" },
 
-      { id: "a_lake", icon: "🏹", x: 1605, y: 740, w: 215, h: 80, title: "datalakehouse-apirest", sub: "FastAPI + Arrow | ns: telematics", color: "#f59e0b", flows: ["all", "lakehouse"], tag: "PYTHON 3.14 • EKS", desc: "Routing híbrido (Warm PG hoy + Cold Iceberg histórico) vía Trino en JSON o Arrow.", inp: "Trino (nessie + postgres)", out: "JSON / Arrow IPC Stream", doc: "https://encontrack.atlassian.net/wiki/spaces/Encontrack/pages/2584543235/Datalakehouse+Apirest+Arquitectura+y+Especificaci+n+T+cnica" },
-      { id: "c_bi", icon: "📊", x: 1865, y: 750, w: 185, h: 60, title: "Fleet Health / BI", sub: "Apps Internas & Analítica", color: "#94a3b8", flows: ["all", "lakehouse"], tag: "CONSUMIDORES", desc: "Servicios internos y analítica masiva consumiendo Arrow/JSON.", inp: "JWT Bearer HTTPS", out: "Dashboards & ML" },
-
-      { id: "c_shield", icon: "🛡️", x: 50, y: 955, w: 195, h: 76, title: "Shield", sub: "Consumer de tópicos ruteados", color: "#818cf8", flows: ["all", "routing", "warm", "lakehouse"], tag: "MULTI-SOURCE CONSUMER", desc: "Aplicación consumidora de eventos seleccionados por iot-router. También consulta PostgREST para telemetría operacional reciente y datalakehouse-apirest para información histórica/analítica.", inp: "shield.* + PostgREST + datalakehouse-apirest", out: "Procesamiento Shield" },
-      { id: "c_fleet", icon: "🚙", x: 265, y: 955, w: 195, h: 76, title: "Fleet", sub: "Consumer de telemetría enriquecida", color: "#818cf8", flows: ["all", "routing", "warm"], tag: "MULTI-SOURCE CONSUMER", desc: "Aplicación Fleet consumiendo telemetría enriquecida y consultando PostgREST para información operacional reciente.", inp: "device_info + PostgREST", out: "Servicios Fleet" },
-      { id: "c_navixy", icon: "🧩", x: 480, y: 955, w: 195, h: 76, title: "Middleware-Navixy", sub: "Consumer downstream", color: "#818cf8", flows: ["all", "routing"], tag: "KAFKA CONSUMER", desc: "Middleware downstream que consume eventos ruteados para integraciones asociadas a Navixy.", inp: "middleware.*", out: "Integración Navixy" },
-      { id: "c_risk", icon: "⚠️", x: 695, y: 955, w: 195, h: 76, title: "Gestión de riesgos", sub: "Consumer de eventos telemáticos", color: "#818cf8", flows: ["all", "routing"], tag: "KAFKA CONSUMER", desc: "Aplicación de gestión de riesgos que recibe eventos telemáticos enriquecidos para sus reglas y procesos.", inp: "device_info", out: "Reglas de riesgo" },
+      { id: "c_shield", icon: "🛡️", x: 48, y: 940, w: 235, h: 76, title: "Shield", sub: "Consumer de tópicos ruteados", color: "#818cf8", flows: ["all", "routing", "warm", "lakehouse"], tag: "MULTI-SOURCE CONSUMER", desc: "Aplicación consumidora de eventos seleccionados por iot-router. También consulta PostgREST para telemetría operacional reciente y datalakehouse-apirest para información histórica/analítica.", inp: "shield.* + PostgREST + datalakehouse-apirest", out: "Procesamiento Shield" },
+      { id: "c_fleet", icon: "🚙", x: 303, y: 940, w: 235, h: 76, title: "Fleet", sub: "Consumer de telemetría enriquecida", color: "#818cf8", flows: ["all", "routing", "warm"], tag: "MULTI-SOURCE CONSUMER", desc: "Aplicación Fleet consumiendo telemetría enriquecida y consultando PostgREST para información operacional reciente.", inp: "device_info + PostgREST", out: "Servicios Fleet" },
+      { id: "c_navixy", icon: "🧩", x: 558, y: 940, w: 235, h: 76, title: "Middleware Navixy", sub: "Consumer downstream", color: "#818cf8", flows: ["all", "routing"], tag: "KAFKA CONSUMER", desc: "Middleware downstream que consume eventos ruteados para integraciones asociadas a Navixy.", inp: "middleware.*", out: "Integración Navixy" },
+      { id: "c_risk", icon: "⚠️", x: 813, y: 940, w: 235, h: 76, title: "Gestión de riesgos", sub: "Consumer de eventos telemáticos", color: "#818cf8", flows: ["all", "routing"], tag: "KAFKA CONSUMER", desc: "Aplicación de gestión de riesgos que recibe eventos telemáticos enriquecidos para sus reglas y procesos.", inp: "device_info", out: "Reglas de riesgo" },
+      { id: "c_internal", icon: "🏢", x: 1068, y: 940, w: 235, h: 76, title: "Sistemas Internos", sub: "Consumer PostgREST", color: "#818cf8", flows: ["all", "warm"], tag: "POSTGREST CONSUMER", desc: "Servicios y aplicaciones internas que consultan telemetría operacional reciente mediante PostgREST.", inp: "PostgREST · HTTP JSON/RPC", out: "Procesos internos" },
+      { id: "c_devmgr", icon: "🎛️", x: 1323, y: 940, w: 235, h: 76, title: "Device Manager", sub: "PostgREST + Kafka Commands", color: "#818cf8", flows: ["all", "warm"], tag: "POSTGREST + KAFKA PRODUCER", desc: "Aplicación interna de gestión de dispositivos que consulta telemetría operacional reciente mediante PostgREST y publica comandos en Kafka hacia los tópicos queclink.iot_gateway.commands y suntech.iot_gateway.commands, consumidos por los gateways correspondientes.", inp: "PostgREST · HTTP JSON/RPC", out: "queclink.iot_gateway.commands · suntech.iot_gateway.commands" },
+      { id: "c_fleetmycar", icon: "🚗", x: 1578, y: 940, w: 235, h: 76, title: "Fleet My Car", sub: "Consumer PostgREST", color: "#818cf8", flows: ["all", "warm"], tag: "POSTGREST CONSUMER", desc: "Aplicación interna Fleet My Car que consulta telemetría operacional reciente mediante PostgREST.", inp: "PostgREST · HTTP JSON/RPC", out: "Operación Fleet My Car" },
+      { id: "c_bi", icon: "📊", x: 1833, y: 940, w: 230, h: 76, title: "Fleet Health / BI", sub: "Apps Internas & Analítica", color: "#818cf8", flows: ["all", "lakehouse"], tag: "LAKEHOUSE CONSUMER", desc: "Servicios internos y analítica masiva consumiendo Arrow/JSON desde datalakehouse-apirest.", inp: "JWT Bearer HTTPS (Arrow / JSON)", out: "Dashboards & ML" },
     ];
 
     const edges = [
@@ -914,22 +914,23 @@
       { from: "lk_flink", to: "lk_nessie", label: "Commit Snapshots Iceberg", color: "#22c55e", flows: ["all", "lakehouse"] },
       { from: "lk_nessie", to: "lk_trino", label: "Catálogo REST Git-like", color: "#22c55e", flows: ["all", "lakehouse"] },
       { from: "lk_s3", to: "lk_trino", label: "S3 FileIO Read", color: "#eab308", flows: ["all", "lakehouse"] },
-      { from: "st_rds", to: "lk_trino", label: "Federación SQL Warm+Cold", color: "#34d399", flows: ["all", "lakehouse"] },
-      { from: "lk_trino", to: "lk_influx", label: "Métricas cleanup_status", color: "#38bdf8", flows: ["all", "lakehouse"] },
+      { from: "st_rds", to: "lk_trino", label: "Federación SQL Warm+Cold", color: "#34d399", route: "rds_to_trino", flows: ["all", "lakehouse"] },
 
       { from: "st_pgrest", to: "a_siracp", label: "Poll HTTP cada 30s", color: "#10b981", flows: ["all", "external", "warm"] },
       { from: "st_pgrest", to: "a_ins", label: "Consulta última posición", color: "#10b981", flows: ["all", "external", "warm"] },
       { from: "st_pgrest", to: "a_link", label: "Current / Historic Query", color: "#10b981", flows: ["all", "warm"] },
-      { from: "st_pgrest", to: "c_internal", label: "HTTP JSON / RPC", color: "#10b981", flows: ["all", "warm"] },
-      { from: "st_pgrest", to: "c_shield", label: "Consulta telemetría reciente (PostgREST)", color: "#10b981", route: "bottom", laneY: 1136, flows: ["all", "warm", "routing"] },
-      { from: "st_pgrest", to: "c_fleet", label: "Consulta telemetría reciente (PostgREST)", color: "#10b981", route: "bottom", laneY: 1164, flows: ["all", "warm", "routing"] },
+      { from: "st_pgrest", to: "c_shield", label: "Consulta telemetría reciente (PostgREST)", color: "#10b981", route: "top_zone7", dropX: 1586, laneY: 808, targetOffsetX: -36, flows: ["all", "warm", "routing"] },
+      { from: "st_pgrest", to: "c_fleet", label: "Consulta telemetría reciente (PostgREST)", color: "#10b981", route: "top_zone7", dropX: 1591, laneY: 820, targetOffsetX: -24, flows: ["all", "warm", "routing"] },
+      { from: "st_pgrest", to: "c_internal", label: "HTTP JSON / RPC (PostgREST)", color: "#10b981", route: "top_zone7", dropX: 1596, laneY: 832, targetOffsetX: 0, flows: ["all", "warm"] },
+      { from: "st_pgrest", to: "c_devmgr", label: "HTTP JSON / RPC (PostgREST)", color: "#10b981", route: "top_zone7", dropX: 1601, laneY: 844, targetOffsetX: 0, flows: ["all", "warm"] },
+      { from: "st_pgrest", to: "c_fleetmycar", label: "HTTP JSON / RPC (PostgREST)", color: "#10b981", route: "top_zone7", dropX: 1606, laneY: 856, targetOffsetX: 0, flows: ["all", "warm"] },
       { from: "lk_trino", to: "a_lake", label: "SQL Híbrido (Warm + Cold)", color: "#f59e0b", flows: ["all", "lakehouse"] },
 
       { from: "a_siracp", to: "c_sener", label: "HTTPS Multipart/form-data", color: "#f59e0b", flows: ["all", "external", "warm"] },
       { from: "a_ins", to: "c_ins", label: "HTTPS Bearer ES256 (1-uso)", color: "#f59e0b", flows: ["all", "external", "warm"] },
       { from: "a_link", to: "c_cli", label: "JSON Paginado (x-api-key)", color: "#f59e0b", flows: ["all", "warm"] },
-      { from: "a_lake", to: "c_bi", label: "Apache Arrow IPC / JSON", color: "#f59e0b", flows: ["all", "lakehouse"] },
-      { from: "a_lake", to: "c_shield", label: "Consulta histórica/analítica (Arrow/JSON)", color: "#818cf8", route: "bottom", laneY: 1192, flows: ["all", "lakehouse", "routing"] },
+      { from: "a_lake", to: "c_bi", label: "Apache Arrow IPC / JSON", color: "#f59e0b", route: "top_zone7", dropX: 1576, laneY: 868, targetOffsetX: 0, flows: ["all", "lakehouse"] },
+      { from: "a_lake", to: "c_shield", label: "Consulta histórica/analítica (Arrow/JSON)", color: "#f59e0b", route: "lake_to_shield", laneY: 912, targetOffsetX: 36, flows: ["all", "lakehouse", "routing"] },
 
       { from: "k_out", to: "c_shield", label: "Consume shield.*", color: "#818cf8", flows: ["all", "routing"] },
       { from: "k_out", to: "c_fleet", label: "Consume device_info", color: "#818cf8", flows: ["all", "routing"] },
@@ -960,30 +961,120 @@
       world.appendChild(g);
     });
 
-    // Render Edges + Glowing Telemetry Pulses + Hover Tooltip
+    // Render Edges (Unified Orthogonal Rounded-Corner Circuit Style) + Hover Tooltip
     const edgeTooltip = document.getElementById("edgeTooltip");
     const edgeEls = [];
+
+    // Helper: builds an orthogonal Z-path (horizontal -> vertical -> horizontal) with smooth rounded corners
+    function orthoHorizontalZ(x1, y1, x2, y2, midX, r = 12) {
+      if (Math.abs(y1 - y2) < 4) return `M ${x1} ${y1} L ${x2} ${y2}`;
+      const dirX = x2 >= x1 ? 1 : -1;
+      const dirY = y2 >= y1 ? 1 : -1;
+      const rad = Math.min(r, Math.abs(midX - x1) * 0.45, Math.abs(x2 - midX) * 0.45, Math.abs(y2 - y1) * 0.45);
+      if (rad < 2) return `M ${x1} ${y1} L ${midX} ${y1} L ${midX} ${y2} L ${x2} ${y2}`;
+      return [
+        `M ${x1} ${y1}`,
+        `L ${midX - dirX * rad} ${y1}`,
+        `Q ${midX} ${y1}, ${midX} ${y1 + dirY * rad}`,
+        `L ${midX} ${y2 - dirY * rad}`,
+        `Q ${midX} ${y2}, ${midX + dirX * rad} ${y2}`,
+        `L ${x2} ${y2}`
+      ].join(" ");
+    }
+
+    // Helper: builds an orthogonal vertical-first Z-path (vertical -> horizontal -> vertical) with rounded corners
+    function orthoVerticalZ(x1, y1, x2, y2, midY, r = 12) {
+      if (Math.abs(x1 - x2) < 2) return `M ${x1} ${y1} L ${x2} ${y2}`;
+      const dirX = x2 >= x1 ? 1 : -1;
+      const dirY = y2 >= y1 ? 1 : -1;
+      const rad = Math.min(r, Math.abs(midY - y1) * 0.45, Math.abs(y2 - midY) * 0.45, Math.abs(x2 - x1) * 0.45);
+      if (rad < 2) return `M ${x1} ${y1} L ${x1} ${midY} L ${x2} ${midY} L ${x2} ${y2}`;
+      return [
+        `M ${x1} ${y1}`,
+        `L ${x1} ${midY - dirY * rad}`,
+        `Q ${x1} ${midY}, ${x1 + dirX * rad} ${midY}`,
+        `L ${x2 - dirX * rad} ${midY}`,
+        `Q ${x2} ${midY}, ${x2} ${midY + dirY * rad}`,
+        `L ${x2} ${y2}`
+      ].join(" ");
+    }
+
+    // Precompute incoming/outgoing counts per node so parallel orthogonal buses separate cleanly
+    const inGroup = {}, outGroup = {};
+    edges.forEach((e, idx) => {
+      (inGroup[e.to] = inGroup[e.to] || []).push(idx);
+      (outGroup[e.from] = outGroup[e.from] || []).push(idx);
+    });
+
     edges.forEach((e, idx) => {
       const a = nodeMap[e.from], b = nodeMap[e.to];
       let x1 = a.x + a.w, y1 = a.y + a.h / 2;
       let x2 = b.x, y2 = b.y + b.h / 2;
-      if (Math.abs(a.x - b.x) < 40) {
-        x1 = a.x + a.w / 2; x2 = b.x + b.w / 2;
-        if (b.y > a.y) { y1 = a.y + a.h; y2 = b.y; } else { y1 = a.y; y2 = b.y + b.h; }
-      } else if (b.x < a.x) {
-        x1 = a.x; x2 = b.x + b.w;
-      }
-      const mx = (x1 + x2) / 2;
       let d;
-      if (e.route === "bottom") {
-        const laneY = e.laneY || 1192;
+
+      if (e.route === "top_zone7") {
+        // Baja por el pasillo central entre Zona 05 y Zona 06 (x ~ 1546..1566),
+        // gira en el corredor horizontal (y = 874..922) arriba de Zona 07 y entra por ARRIBA de la tarjeta destino.
+        const laneY = e.laneY || 898;
+        const dropX = e.dropX || 1556;
+        const r = 12;
+        x1 = a.x + a.w; y1 = a.y + a.h / 2;
+        x2 = b.x + b.w / 2 + (e.targetOffsetX || 0); y2 = b.y;
+        const dir = x2 < dropX ? -1 : 1;
+        d = `M ${x1} ${y1} L ${dropX - r} ${y1} Q ${dropX} ${y1}, ${dropX} ${y1 + r} L ${dropX} ${laneY - r} Q ${dropX} ${laneY}, ${dropX + dir * r} ${laneY} L ${x2 - dir * r} ${laneY} Q ${x2} ${laneY}, ${x2} ${laneY + r} L ${x2} ${y2}`;
+      } else if (e.route === "lake_to_shield") {
+        // Sale de la base de datalakehouse-apirest (en Zona 05) hacia el corredor superior interno de Zona 07 (y=974)
+        // y entra por ARRIBA de Shield sin cruzar sobre InfluxDB.
+        const laneY = e.laneY || 974;
+        const r = 12;
         x1 = a.x + a.w / 2; y1 = a.y + a.h;
-        x2 = b.x + b.w / 2; y2 = b.y + b.h;
-        d = `M ${x1} ${y1} C ${x1} ${laneY}, ${x1} ${laneY}, ${x1 - 90} ${laneY} L ${x2 + 90} ${laneY} C ${x2} ${laneY}, ${x2} ${laneY}, ${x2} ${y2}`;
+        x2 = b.x + b.w / 2 + (e.targetOffsetX || 0); y2 = b.y;
+        d = orthoVerticalZ(x1, y1, x2, y2, laneY, r);
+      } else if (e.route === "rds_to_trino") {
+        // Baja en línea vertical recta desde RDS (x=1335) por el pasillo interno entre Nessie/Trino y PostgREST/apirest
+        const r = 12;
+        const chX = 1335;
+        x1 = chX; y1 = a.y + a.h;
+        x2 = b.x + b.w; y2 = b.y + b.h / 2 - 10;
+        d = `M ${x1} ${y1} L ${chX} ${y2 - r} Q ${chX} ${y2}, ${chX - r} ${y2} L ${x2} ${y2}`;
+      } else if (e.from === "k_out") {
+        // Tópicos Ruteados / Enrich -> Consumidores de Zona 07 (salidas escalonadas desde el borde inferior)
+        const sibs = outGroup[e.from];
+        const pos = sibs.indexOf(idx);
+        const spread = (pos - (sibs.length - 1) / 2) * 14;
+        x1 = a.x + a.w / 2 + spread; y1 = a.y + a.h;
+        x2 = b.x + b.w / 2; y2 = b.y;
+        const midY = 812 + pos * 10;
+        d = orthoVerticalZ(x1, y1, x2, y2, midY, 12);
+      } else if (Math.abs(a.x - b.x) < 40) {
+        // Misma columna vertical (ej. Kafka Raw -> Decoders -> Canónico, o Flink -> S3)
+        x1 = a.x + a.w / 2;
+        x2 = b.x + b.w / 2;
+        if (b.y > a.y) { y1 = a.y + a.h; y2 = b.y; } else { y1 = a.y; y2 = b.y + b.h; }
+        const midY = (y1 + y2) / 2;
+        d = orthoVerticalZ(x1, y1, x2, y2, midY, 12);
+      } else if (b.x < a.x) {
+        // Flujo de derecha a izquierda (ej. Redis -> iot-router o RDS -> iot-report-enricher)
+        x1 = a.x; y1 = a.y + a.h / 2;
+        x2 = b.x + b.w; y2 = b.y + b.h / 2;
+        const midX = (x1 + x2) / 2;
+        d = orthoHorizontalZ(x1, y1, x2, y2, midX, 12);
       } else {
-        d = (Math.abs(a.x - b.x) < 40)
-          ? `M ${x1} ${y1} L ${x2} ${y2}`
-          : `M ${x1} ${y1} C ${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}`;
+        // Flujo estándar de izquierda a derecha entre columnas con escalonamiento suave de canales
+        x1 = a.x + a.w; y1 = a.y + a.h / 2;
+        x2 = b.x; y2 = b.y + b.h / 2;
+        const inSibs = inGroup[e.to];
+        const outSibs = outGroup[e.from];
+        let offset = 0;
+        if (inSibs.length > 1) {
+          const pos = inSibs.indexOf(idx);
+          offset = (pos - (inSibs.length - 1) / 2) * 8;
+        } else if (outSibs.length > 1) {
+          const pos = outSibs.indexOf(idx);
+          offset = (pos - (outSibs.length - 1) / 2) * 8;
+        }
+        const midX = (x1 + x2) / 2 + offset;
+        d = orthoHorizontalZ(x1, y1, x2, y2, midX, 12);
       }
 
       const g = el("g", { class: "flow-edge", "data-flows": e.flows.join(","), "data-from": e.from, "data-to": e.to });
@@ -1328,10 +1419,10 @@
       { ids: ["k_canon"], title: "Bus canónico", text: "El reporte ya tiene el contrato común de telemetría. Desde aquí ocurre fan-out: persistencia Warm, Lakehouse, ruteo y enriquecimiento pueden procesar el mismo evento de forma independiente.", where: "Confluent Cloud · iot_decoder.report_decoded", action: "Desacopla productores de consumidores y establece el evento canónico compartido.", io: "Entrada: JSON canónico · Salidas: Sink PG, Flink, Router, Enricher" },
       { ids: ["p_router", "p_enrich"], title: "Ruteo y enriquecimiento", text: "iot-router decide qué eventos deben ir a tópicos especializados; en paralelo, iot-report-enricher agrega device_info usando información administrativa.", where: "EKS · iot-hub / telematics", action: "Router usa snapshots de Redis; Enricher mantiene en RAM información administrativa sincronizada desde RDS/info_admin, originada en AITOR/vsdi_todos y refrescada cada 5 minutos por un cron.schedule que vive dentro de AWS RDS.", io: "Router: Redis + iot_decoder.report_decoded · Enricher: RDS/info_admin (AITOR/vsdi_todos vía cron.schedule interno de RDS cada 5 min) + iot_decoder.report_decoded" },
       { ids: ["k_out"], title: "Tópicos ruteados / enriquecidos", text: "Los eventos especializados quedan nuevamente desacoplados en Kafka para que aplicaciones downstream los consuman sin depender directamente del bus canónico.", where: "Confluent Cloud", action: "Distribución por dominio/consumidor después del filtrado o enriquecimiento.", io: "Salida: shield.* · middleware.* · ...report_decoded.device_info" },
-      { ids: ["c_shield", "c_fleet", "c_navixy", "c_risk"], title: "Consumidores de tópicos", text: "Shield, Fleet, Middleware-Navixy y Gestión de riesgos consumen los tópicos ruteados o enriquecidos según el caso de uso.", where: "Aplicaciones downstream", action: "Cada aplicación mantiene su propio consumer y lógica de negocio; Kafka conserva el desacoplamiento entre Telematics y estos consumidores.", io: "Kafka topics → Shield / Fleet / Middleware-Navixy / Gestión de riesgos" },
+      { ids: ["c_shield", "c_fleet", "c_navixy", "c_risk"], title: "Consumidores de tópicos", text: "Shield, Fleet, Middleware Navixy y Gestión de riesgos consumen los tópicos ruteados o enriquecidos según el caso de uso.", where: "Aplicaciones downstream", action: "Cada aplicación mantiene su propio consumer y lógica de negocio; Kafka conserva el desacoplamiento entre Telematics y estos consumidores.", io: "Kafka topics → Shield / Fleet / Middleware Navixy / Gestión de riesgos" },
       { ids: ["st_sink", "st_rds", "st_pgrest"], title: "Warm path", text: "En paralelo al ruteo, sink-postgres persiste el evento para consultas operacionales recientes. PostgREST expone esta información a servicios que necesitan acceso síncrono.", where: "EKS + AWS RDS PostgreSQL", action: "Bulk insert hacia telematics_real_time; retención de 3 meses administrada con pg_partman; exposición REST mediante PostgREST.", io: "Kafka → sink-postgres → RDS (3 meses / pg_partman) → PostgREST" },
       { ids: ["lk_flink", "lk_s3", "lk_nessie", "lk_trino"], title: "Cold / Lakehouse path", text: "Flink procesa el stream y escribe histórico en Apache Iceberg sobre S3. Nessie mantiene el catálogo/snapshots y Trino habilita consulta SQL sobre histórico y fuentes federadas.", where: "datalakehouse-eks + Amazon S3", action: "Persistencia histórica columnar y capa de consulta analítica/federada.", io: "Kafka → Flink → Iceberg/S3 + Nessie → Trino" },
-      { ids: ["a_siracp", "a_ins", "a_link", "c_shield", "c_fleet", "c_internal"], title: "Consumidores finales activos", text: "El recorrido termina en la capa de serving operacional: PostgREST alimenta siracp-publisher, middleware-insurers, iot-link, Shield, Fleet y Sistemas Internos; Shield también puede consultar datalakehouse-apirest.", where: "APIs e integraciones · consumidores finales", action: "Destaca los servicios y aplicaciones que consumen la telemetría ya persistida, sin volver a resaltar el ruteo Kafka del paso anterior.", io: "PostgREST → siracp-publisher / middleware-insurers / iot-link / Shield / Fleet / Sistemas Internos · datalakehouse-apirest → Shield" }
+      { ids: ["a_siracp", "a_ins", "a_link", "c_shield", "c_fleet", "c_internal", "c_devmgr", "c_fleetmycar"], title: "Consumidores finales activos", text: "El recorrido termina en la capa de serving operacional: PostgREST alimenta siracp-publisher, middleware-insurers, iot-link, Shield, Fleet, Sistemas Internos, Device Manager y Fleet My Car; Shield también puede consultar datalakehouse-apirest.", where: "APIs e integraciones · consumidores finales", action: "Destaca los servicios y aplicaciones que consumen la telemetría ya persistida, sin volver a resaltar el ruteo Kafka del paso anterior.", io: "PostgREST → siracp-publisher / middleware-insurers / iot-link / Shield / Fleet / Sistemas Internos / Device Manager / Fleet My Car · datalakehouse-apirest → Shield" }
     ];
 
     const journeys = {
